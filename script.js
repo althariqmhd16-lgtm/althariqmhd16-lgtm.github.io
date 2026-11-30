@@ -26677,7 +26677,8 @@ const althariqPortfolioClickMotion = (() => {
     );
 
 
-    frontFace.appendChild(mainPhoto);
+    // Keep the responsive image source attached when building the flip card.
+    frontFace.appendChild(mainPhoto.closest('picture') || mainPhoto);
 
 
     if (fallback) {
@@ -26988,17 +26989,40 @@ const althariqPortfolioClickMotion = (() => {
        60.13 — CLICK AND MOBILE TAP INTERACTION
        ====================================================== */
 
-    shell.addEventListener(
-
-      'click',
-
-      () => {
-
-        togglePortrait();
-
+    // Touch swipe: either horizontal direction flips once; vertical scrolling stays native.
+    let touchSwipe = null;
+    let suppressTouchClick = false;
+    let suppressTouchClickTimer = 0;
+    const clearTouchSwipe = () => { touchSwipe = null; };
+    shell.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      clearTimeout(suppressTouchClickTimer);
+      suppressTouchClick = false;
+      touchSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      try { shell.setPointerCapture(event.pointerId); } catch (_) {}
+    }, { passive: true });
+    shell.addEventListener('pointerup', event => {
+      if (!touchSwipe || touchSwipe.id !== event.pointerId) return;
+      const dx = event.clientX - touchSwipe.x;
+      const dy = event.clientY - touchSwipe.y;
+      clearTouchSwipe();
+      if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      suppressTouchClick = true;
+      suppressTouchClickTimer = setTimeout(() => { suppressTouchClick = false; }, 500);
+      shell.dispatchEvent(new Event('gc151-swipe'));
+    }, { passive: true });
+    shell.addEventListener('pointercancel', clearTouchSwipe, { passive: true });
+    shell.addEventListener('lostpointercapture', clearTouchSwipe, { passive: true });
+    shell.addEventListener('click', event => {
+      if (suppressTouchClick) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        suppressTouchClick = false;
+        clearTimeout(suppressTouchClickTimer);
+        return;
       }
-
-    );
+      togglePortrait();
+    });
 
 
     /* ======================================================

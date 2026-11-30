@@ -36874,7 +36874,7 @@ html body #main-content #about.about-section
 
   -webkit-tap-highlight-color: transparent;
 
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
 
 }
 
@@ -39104,7 +39104,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   }
   /* Pause only continuously repainted glass rims and text reflections.
      Preserve entrance/exit animations, portraits, stars and cursor effects. */
-  html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) :is(#floatingPanel .panel-menu .panel-btn,button.panel-theme-toggle)::before,
   html:is(.ma-nav-travelling,.ma-scroll-busy).theme-day:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-menu .panel-btn > .nav-motion-text::before,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card)::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact :is(.contact-form-card,.contact-availability)::after,
@@ -39117,7 +39116,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
 /* MODULE 164 — GLOBAL SCROLL PERFORMANCE: pause paint-heavy decoration
    only during movement. Retain all scroll reveals and resting visual design. */
 @media (prefers-reduced-motion:no-preference) {
-  html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-menu .panel-btn:is(.panel-btn-active,:hover,:focus-visible) .nav-motion-letter,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio .portfolio-tabs .portfolio-tab::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #experience .journey-panel-education .journey-highlight::after {
@@ -39130,3 +39128,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
     filter:none !important;
   }
 }
+
+/* Mobile portrait source: retain the original image layout inside the flip face. */
+#about .about-front-picture { display: contents; }

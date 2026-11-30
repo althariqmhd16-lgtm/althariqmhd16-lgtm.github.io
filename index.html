@@ -35,6 +35,9 @@
     rel="stylesheet"
   >
 
+  <link rel="preload" as="image" href="assets/photos/about1-mobile.webp" type="image/webp" media="(max-width: 768px)">
+  <link rel="preload" as="image" href="assets/photos/about1.png" media="(min-width: 769px)">
+
   <link rel="stylesheet" href="style.css">
 
   <script src="script.js" defer></script>
@@ -1705,7 +1708,9 @@
                 class="cv-arrow"
                 aria-hidden="true"
               >
-                ↗
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M6 18 18 6M8 6h10v10"/>
+                </svg>
               </span>
 
             </a>
@@ -1721,14 +1726,20 @@
 
           <div class="about-photo-shell">
 
-            <img
-              src="assets/photos/about1.png"
-              id="aboutMainPhoto"
-              class="about-main-photo"
-              alt="Muhammad Althariq"
-              loading="lazy"
-              draggable="false"
-            >
+            <picture class="about-front-picture">
+              <source media="(max-width: 768px)" type="image/webp" srcset="assets/photos/about1-mobile.webp">
+              <img
+                src="assets/photos/about1.png"
+                id="aboutMainPhoto"
+                class="about-main-photo"
+                alt="Muhammad Althariq"
+                loading="eager"
+                decoding="async"
+                width="3320"
+                height="4420"
+                draggable="false"
+              >
+            </picture>
 
             <!--
               script.js automatically adds
