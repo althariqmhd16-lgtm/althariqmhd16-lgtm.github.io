@@ -1812,6 +1812,24 @@ const althariqScrollGate = (section, callback) => {
       themeToggle.type = 'button';
       document.body.appendChild(themeToggle);
 
+      // Navbar rim only: keep a fixed ring mask and rotate a pre-painted gradient.
+      // This avoids repainting an animated conic-gradient angle on every scroll frame.
+      const attachLiveRim = (host) => {
+        const rim = document.createElement('span');
+        rim.className = 'ma-live-rim';
+        rim.setAttribute('aria-hidden', 'true');
+        const rotor = document.createElement('span');
+        rotor.className = 'ma-live-rim-rotor';
+        rim.appendChild(rotor);
+        host.appendChild(rim);
+        host.classList.add('ma-live-rim-ready');
+        return rim;
+      };
+      attachLiveRim(nav);
+      nav.querySelectorAll('.panel-menu .panel-btn').forEach(attachLiveRim);
+      const themeLiveRim = attachLiveRim(themeToggle);
+
+
       // The toggle lives outside the blurred navbar so its glass
       // samples the actual page instead of the navbar's backdrop root.
       const syncThemeToggle = () => {
@@ -1853,6 +1871,7 @@ const althariqScrollGate = (section, callback) => {
         document.documentElement.classList.toggle('theme-day', isDay);
         document.documentElement.style.colorScheme = isDay ? 'light' : 'dark';
         themeToggle.innerHTML = isDay ? moonIcon : sunIcon;
+        themeToggle.appendChild(themeLiveRim);
         themeToggle.setAttribute('aria-label', isDay ? 'Aktifkan mode malam' : 'Aktifkan mode siang');
         themeToggle.setAttribute('aria-pressed', String(isDay));
         themeToggle.title = isDay ? 'Mode malam' : 'Mode siang';

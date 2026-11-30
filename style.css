@@ -39104,7 +39104,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   }
   /* Pause only continuously repainted glass rims and text reflections.
      Preserve entrance/exit animations, portraits, stars and cursor effects. */
-  html:is(.ma-nav-travelling,.ma-scroll-busy).theme-day:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-menu .panel-btn > .nav-motion-text::before,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card)::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact :is(.contact-form-card,.contact-availability)::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact .contact-social > .contact-rim154,
@@ -39131,3 +39130,77 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
 
 /* Mobile portrait source: retain the original image layout inside the flip face. */
 #about .about-front-picture { display: contents; }
+
+
+/* MODULE 165 — CONTINUOUS NAVBAR RIM (no scroll-driven pause).
+   Same palettes, thickness, stacking and periods as the original mollyEdge154.
+   Rotate a fixed gradient texture under an unchanging rounded mask. */
+.ma-live-rim { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  html:root body :is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*):is(#floatingPanel .panel-menu .panel-btn,button.panel-theme-toggle).ma-live-rim-ready::before,
+  html:root body :is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*)#floatingPanel.ma-live-rim-ready::after,
+  html.theme-day:root body :is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-menu .panel-btn.ma-live-rim-ready > .nav-motion-text::before {
+    content:none !important; display:none !important; animation:none !important;
+  }
+  html:root body :is(#floatingPanel.ma-live-rim-ready,#floatingPanel .panel-menu .panel-btn.ma-live-rim-ready,button.panel-theme-toggle.ma-live-rim-ready) > .ma-live-rim {
+    display:block !important; position:absolute !important; inset:0 !important;
+    width:auto !important; height:auto !important; margin:0 !important;
+    padding:var(--molly-rim-width,1.5px) !important;
+    box-sizing:border-box !important; border:0 !important; border-radius:inherit !important;
+    pointer-events:none !important; overflow:hidden !important; z-index:2 !important;
+    background:none !important; box-shadow:none !important;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0) !important;
+    -webkit-mask-composite:xor !important;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0) !important;
+    mask-composite:exclude !important;
+    transform:translateZ(0) !important;
+  }
+  html:root body #floatingPanel.ma-live-rim-ready > .ma-live-rim {
+    padding:1.8px !important; z-index:0 !important;
+  }
+  html:root body .ma-live-rim > .ma-live-rim-rotor {
+    display:block !important; position:absolute !important;
+    left:50% !important; top:50% !important; right:auto !important; bottom:auto !important;
+    width:calc(160% + 30px) !important; height:auto !important; aspect-ratio:1 / 1 !important;
+    max-width:none !important; max-height:none !important; margin:0 !important; padding:0 !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    pointer-events:none !important; transform-origin:center !important;
+    background: conic-gradient(from 0deg,
+    rgba(100,100,100,.24) 0deg, rgba(160,160,160,.32) 28deg,
+    rgba(255,255,255,.5) 54deg, #fff 70deg, #fff 78deg,
+    rgba(255,255,255,.62) 94deg, rgba(100,100,100,.24) 128deg,
+    rgba(100,100,100,.24) 180deg, rgba(255,255,255,.35) 225deg,
+    rgba(255,255,255,.92) 249deg, #fff 258deg,
+    rgba(255,255,255,.25) 290deg, rgba(100,100,100,.24) 360deg) !important;
+    will-change:transform;
+    animation:maLiveRimSpin165 5.8s linear infinite !important;
+    animation-play-state:running !important;
+    animation-delay:var(--ma-live-rim-delay,0s) !important;
+  }
+  html:root body #floatingPanel > .ma-live-rim > .ma-live-rim-rotor {
+    background: conic-gradient(from 0deg,rgba(255,255,255,.13) 0deg,rgba(255,255,255,.24) 28deg,rgba(255,255,255,.68) 49deg,#fff 62deg,rgba(255,255,255,.75) 72deg,rgba(255,255,255,.13) 105deg,rgba(255,255,255,.13) 180deg,rgba(255,255,255,.22) 214deg,#fff 244deg,rgba(255,255,255,.72) 256deg,rgba(255,255,255,.13) 290deg,rgba(255,255,255,.13) 360deg) !important;
+    animation-duration:7.8s !important;
+  }
+  html.theme-day:root body .ma-live-rim > .ma-live-rim-rotor,
+  html.theme-day:root body #floatingPanel > .ma-live-rim > .ma-live-rim-rotor {
+    background: conic-gradient(from 0deg,
+    rgba(125,125,125,.72) 0deg,rgba(158,158,158,.65) 35deg,
+    #f5f5f5 62deg,#fff 72deg,#c3c7cc 86deg,
+    rgba(95,95,95,.72) 120deg,rgba(125,125,125,.72) 180deg,
+    rgba(158,158,158,.65) 215deg,#f5f5f5 242deg,#fff 252deg,
+    #c3c7cc 266deg,rgba(95,95,95,.72) 300deg,
+    rgba(125,125,125,.72) 360deg) !important;
+  }
+  #floatingPanel .panel-btn[data-nav="about"] > .ma-live-rim { --ma-live-rim-delay:-.85s; }
+  #portfolioNavLink > .ma-live-rim { --ma-live-rim-delay:-1.70s; }
+  #contactNavLink > .ma-live-rim { --ma-live-rim-delay:-2.55s; }
+  button.panel-theme-toggle > .ma-live-rim { --ma-live-rim-delay:-3.40s; }
+  @keyframes maLiveRimSpin165 {
+    from { transform:translate3d(-50%,-50%,0) rotate(0deg); }
+    to { transform:translate3d(-50%,-50%,0) rotate(360deg); }
+  }
+  html.is-page-hidden:root body .ma-live-rim > .ma-live-rim-rotor,
+  html:root body #floatingPanel:not(.is-visible) > .ma-live-rim > .ma-live-rim-rotor {
+    animation-play-state:paused !important;
+  }
+}
