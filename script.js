@@ -28538,3 +28538,24 @@ const althariqPortfolioClickMotion = (() => {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
   if(phone.addEventListener)phone.addEventListener('change',reset);else phone.addListener(reset);
 })();
+
+/* MODULE 68 — PHONE HORIZONTAL PAGE LOCK
+   Correct document-only horizontal offsets (including browser focus scrolling).
+   Never reset a nested gallery's scrollLeft or cancel touch gestures. */
+(() => {
+  'use strict';
+  const phone = matchMedia('(max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse), (max-width: 960px) and (max-height: 600px) and (orientation: landscape) and (hover: none) and (pointer: coarse)');
+  function centerPage() {
+    if (!phone.matches) return;
+    const root = document.scrollingElement;
+    if (Math.abs(window.scrollX) > 0.5 || (root && Math.abs(root.scrollLeft) > 0.5)) {
+      window.scrollTo({left: 0, top: window.scrollY, behavior: 'instant'});
+    }
+  }
+  window.addEventListener('scroll', centerPage, {passive: true});
+  window.addEventListener('resize', centerPage, {passive: true});
+  window.addEventListener('pageshow', centerPage);
+  if (phone.addEventListener) phone.addEventListener('change', centerPage);
+  else phone.addListener(centerPage);
+  centerPage();
+})();
