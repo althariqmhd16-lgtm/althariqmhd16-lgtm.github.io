@@ -8,9 +8,6 @@
    Designed for the existing index.html and style.css.
    ========================================================== */
 
-// Phone touch motion only; no mouse emulation, tablet or desktop changes.
-const maPhoneTouchMotion = window.matchMedia('(max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
-
 // Shared scroll gate: update when near the viewport, or once when leaving it.
 const althariqScrollGate = (section, callback) => {
   let lastSide = null;
@@ -597,35 +594,6 @@ const althariqScrollGate = (section, callback) => {
           scheduleLiveMotion();
         }
       );
-    }
-
-    // Phone: reuse the same Welcome parallax on actual finger contact.
-    if (intro && motionAllowed) {
-      let phoneIntroPointer = null;
-      const movePhoneIntro = event => {
-        if (!maPhoneTouchMotion.matches || event.pointerId !== phoneIntroPointer) return;
-        const rect = intro.getBoundingClientRect();
-        introPointerX = clamp((event.clientX - rect.left) / Math.max(1, rect.width) * 2 - 1, -1, 1);
-        introPointerY = clamp((event.clientY - rect.top) / Math.max(1, rect.height) * 2 - 1, -1, 1);
-        scheduleLiveMotion();
-      };
-      const releasePhoneIntro = event => {
-        if (phoneIntroPointer === null || (event && event.pointerId !== phoneIntroPointer)) return;
-        phoneIntroPointer = null;
-        introPointerX = introPointerY = 0;
-        scheduleLiveMotion();
-      };
-      intro.addEventListener('pointerdown', event => {
-        if (!maPhoneTouchMotion.matches || event.pointerType !== 'touch' || !event.isPrimary) return;
-        phoneIntroPointer = event.pointerId;
-        movePhoneIntro(event);
-      }, {passive:true});
-      intro.addEventListener('pointermove', movePhoneIntro, {passive:true});
-      window.addEventListener('pointerup', releasePhoneIntro, {passive:true});
-      window.addEventListener('pointercancel', releasePhoneIntro, {passive:true});
-      window.addEventListener('blur', () => releasePhoneIntro());
-      maPhoneTouchMotion.addEventListener('change', () => releasePhoneIntro());
-      document.addEventListener('visibilitychange', () => {if(document.hidden) releasePhoneIntro();});
     }
 
     /* ======================================================
@@ -7128,14 +7096,13 @@ const updateMeteorSchedule = time => {
 
       // Read cursor bounds only in the existing animation frame.
       let x = 0, y = 0, lift = 0;
-      if (pointer.active && (finePointer.matches || (maPhoneTouchMotion.matches && pointer.touch))) {
+      if (pointer.active && finePointer.matches) {
         const r = section.getBoundingClientRect();
         if (r.width && r.height && pointer.x >= r.left && pointer.x <= r.right &&
             pointer.y >= r.top && pointer.y <= r.bottom) {
           x = clamp((pointer.x - r.left) / r.width, 0, 1) * 2 - 1;
           y = clamp((pointer.y - r.top) / r.height, 0, 1) * 2 - 1;
           lift = 1;
-          if (pointer.touch) { x *= .45; y *= .45; }
         } else { pointer.active = false; }
       }
       Object.assign(target, { cursorX: x, cursorY: y, cursorLift: lift });
@@ -7287,28 +7254,6 @@ const updateMeteorSchedule = time => {
       pointer.active = true;
       scheduleAnimation(false);
     }, { passive: true });
-    // Phone: actual touch, sharing the existing interpolation and scroll geometry.
-    let phoneProfilePointer = null;
-    const movePhoneProfile = event => {
-      if (!maPhoneTouchMotion.matches || phoneProfilePointer !== event.pointerId) return;
-      pointer.x = event.clientX; pointer.y = event.clientY;
-      pointer.touch = true; pointer.active = true;
-      scheduleAnimation(false);
-    };
-    const releasePhoneProfile = event => {
-      if (phoneProfilePointer === null || (event && event.pointerId !== phoneProfilePointer)) return;
-      phoneProfilePointer = null; pointer.touch = false; resetCursor();
-    };
-    section.addEventListener('pointerdown', event => {
-      if (!maPhoneTouchMotion.matches || event.pointerType !== 'touch' || !event.isPrimary) return;
-      phoneProfilePointer = event.pointerId; movePhoneProfile(event);
-    }, {passive:true});
-    section.addEventListener('pointermove', movePhoneProfile, {passive:true});
-    window.addEventListener('pointerup', releasePhoneProfile, {passive:true});
-    window.addEventListener('pointercancel', releasePhoneProfile, {passive:true});
-    window.addEventListener('blur', () => releasePhoneProfile());
-    maPhoneTouchMotion.addEventListener('change', () => releasePhoneProfile());
-    document.addEventListener('visibilitychange', () => {if(document.hidden) releasePhoneProfile();});
     section.addEventListener('pointerleave', resetCursor);
     section.addEventListener('pointercancel', resetCursor);
     window.addEventListener('blur', resetCursor);
@@ -7743,7 +7688,7 @@ const updateMeteorSchedule = time => {
 
         return {
 
-          movement: maPhoneTouchMotion.matches ? .72 : .42,
+          movement: .42,
           smoothing: 13,
           photoMovement: 0,
           photoRotation: 0,
@@ -28302,7 +28247,7 @@ const althariqPortfolioClickMotion = (() => {
     let width=0,height=0,dpr=1,frame=0,previous=null,point=null,lastEmit=0;
     const trail=[],particles=[],ripples=[];
     const excluded = 'textarea,input:not([type]),input:is([type="text"],[type="email"],[type="search"],[type="url"],[type="tel"],[type="password"],[type="number"]),[contenteditable="true"],[contenteditable="plaintext-only"],:disabled,[aria-disabled="true"],.is-unavailable,iframe';
-    const allowed = () => (fine.matches || maPhoneTouchMotion.matches) && !reduced.matches && !document.hidden && !!ctx;
+    const allowed = () => fine.matches && !reduced.matches && !document.hidden && !!ctx;
     const color = (day,alpha) => day ? `rgba(65,65,65,${alpha})` : `rgba(255,255,255,${alpha})`;
     const cap = (array,max) => { if(array.length>max) array.splice(0,array.length-max); };
     const clear = () => {
@@ -28314,7 +28259,7 @@ const althariqPortfolioClickMotion = (() => {
     };
     const resize = () => {
       clear();
-      if(!ctx || (!fine.matches && !maPhoneTouchMotion.matches)) { canvas.width=canvas.height=1; return; }
+      if(!ctx || !fine.matches) { canvas.width=canvas.height=1; return; }
       width=window.innerWidth; height=window.innerHeight;
       dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(5000000/Math.max(1,width*height)));
       canvas.width=Math.max(1,Math.round(width*dpr)); canvas.height=Math.max(1,Math.round(height*dpr));
@@ -28374,7 +28319,7 @@ const althariqPortfolioClickMotion = (() => {
     }
     const targetOf = e => e.target instanceof Element ? e.target : null;
     function onMove(e){
-      if(e.pointerType==='touch'){root.classList.remove('ma-star-pointer');if(!maPhoneTouchMotion.matches)clear();return;}
+      if(e.pointerType==='touch'){root.classList.remove('ma-star-pointer');clear();return;}
       if(!fine.matches) return;
       root.classList.add('ma-star-pointer');
       if(!allowed()) return;
@@ -28402,9 +28347,6 @@ const althariqPortfolioClickMotion = (() => {
     }
     function onClick(e){
       if(e.pointerType==='touch'||e.button!==0||!allowed()||targetOf(e)?.closest(excluded)) return;
-      emitBurst(e);
-    }
-    function emitBurst(e){
       const t=performance.now(),x=e.clientX,y=e.clientY;
       ripples.push({x,y,t});cap(ripples,3);
       for(let i=0;i<12;i++){
@@ -28419,21 +28361,7 @@ const althariqPortfolioClickMotion = (() => {
     }
     window.addEventListener('pointermove',onMove,{passive:true,capture:true});
     window.addEventListener('pointerdown',onClick,{passive:true,capture:true});
-    // A short tap emits the same star burst; a swipe never emits a tap burst.
-    let phoneTap=null;
-    window.addEventListener('pointerdown', e=>{
-      if(!maPhoneTouchMotion.matches || !e.isPrimary || e.pointerType!=='touch' || targetOf(e)?.closest(excluded+',#althariq-entry-loader')) return;
-      phoneTap={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
-    },{passive:true,capture:true});
-    window.addEventListener('pointerup', e=>{
-      if(!phoneTap || phoneTap.id!==e.pointerId) return;
-      const tap=phoneTap; phoneTap=null;
-      if(maPhoneTouchMotion.matches && allowed() && performance.now()-tap.t<450 && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10 && !targetOf(e)?.closest(excluded)) emitBurst(e);
-    },{passive:true,capture:true});
-    window.addEventListener('pointercancel',()=>{phoneTap=null;},{passive:true,capture:true});
-    window.addEventListener('scroll',()=>{phoneTap=null;},{passive:true,capture:true});
-    maPhoneTouchMotion.addEventListener('change',()=>{phoneTap=null;resize();});
-    window.addEventListener('pointerout',e=>{if(e.pointerType==='touch' && maPhoneTouchMotion.matches)return;if(!e.relatedTarget || (e.relatedTarget instanceof Element && e.relatedTarget.closest('iframe')))clear();},{passive:true,capture:true});
+    window.addEventListener('pointerout',e=>{if(!e.relatedTarget || (e.relatedTarget instanceof Element && e.relatedTarget.closest('iframe')))clear();},{passive:true,capture:true});
     window.addEventListener('pointercancel',clear,{passive:true});
     window.addEventListener('blur',clear);
     window.addEventListener('resize',resize,{passive:true});
@@ -28450,108 +28378,163 @@ const althariqPortfolioClickMotion = (() => {
 })();
 
 
-/* MODULE 65 — PHONE TOUCH & SCROLL RESPONSE
-   Reuse the existing glass, type and icon treatments. No layout writes,
-   no cursor on touch, no preventDefault, no synthetic clicks. */
+/* MODULE 66 — PHONE PAGE ZOOM LOCK
+   Scope the viewport and gesture changes to phone-sized touch screens. */
 (() => {
   'use strict';
-  const boot = () => {
-    const root = document.documentElement;
-    const main = document.getElementById('main-content');
-    if (!main) return;
-    const headings = '#about .about-prox-title,#experience .journey-column-heading,#portfolio #portfolioMainTitle,#portfolio .portfolio-project-name,#contact .ct62-title';
-    const copies = '#about .about-copy-lift,#experience .journey-copy-lift,#portfolio .portfolio-copy-lift,#contact .ct62-copy';
-    const cards = '#about .about-photo-shell.gc151-ready,#experience .journey-highlight,#portfolio :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card),#contact :is(.contact-social,.contact-availability,.contact-form-card)';
-    const controls = '#floatingPanel .panel-btn,.panel-theme-toggle,#about #aboutResume,#portfolio .portfolio-tab,#portfolio :is(.pg116-control,.tr120-arrow,.tr112-expand,.pg116-slide),#contact .contact-submit';
-    const all = [headings,copies,cards].join(',');
-    const touchSelector = [controls,headings,copies,cards,'#experience .journey-tags > span','#contact .contact-form-field'].join(',');
-    const excluded = 'input,textarea,select,[contenteditable],:disabled,[aria-disabled="true"],.is-unavailable,iframe,dialog';
-    const visible = new Set(), observed = new Set(), focused = new Set();
-    let observer=null, mutations=null, frame=0, scrollTimer=0, tapTimer=0, pressed=null, finger=null, lastScroll=0;
-    const enabled=()=>maPhoneTouchMotion.matches && !document.hidden;
-    function clearFocus(){
-      for(const el of focused) el.classList.remove('ma-phone-scroll-focus');
-      focused.clear();
-    }
-    function clearPress(){
-      clearTimeout(tapTimer);tapTimer=0;
-      if(pressed) pressed.classList.remove('ma-phone-tap-focus');
-      pressed=null;finger=null;
-    }
-    function observeTargets(){
-      if(!observer) return;
-      for(const el of observed) if(!el.isConnected){observer.unobserve(el);observed.delete(el);visible.delete(el);}
-      for(const el of main.querySelectorAll(all)) if(!observed.has(el)){observed.add(el);observer.observe(el);}
-    }
-    function updateFocus(){
-      frame=0;
-      if(!enabled() || performance.now()-lastScroll>400){clearFocus();return;}
-      // One heading/copy and one card at most: keeps mobile rendering cheap.
-      const h=window.innerHeight,center=h*.54;
-      let text=null,card=null,textDistance=Infinity,cardDistance=Infinity;
-      for(const el of visible){
-        if(!el.isConnected || el.closest('[hidden],[aria-hidden="true"],.scroll-motion-distant')) continue;
-        const r=el.getBoundingClientRect();
-        if(!r.width || !r.height || r.bottom<h*.18 || r.top>h*.83) continue;
-        const distance=Math.abs((Math.max(0,r.top)+Math.min(h,r.bottom))/2-center);
-        if(el.matches(cards)){if(distance<cardDistance){card=el;cardDistance=distance;}}
-        else if(distance<textDistance){text=el;textDistance=distance;}
-      }
-      const next=new Set([text,card].filter(Boolean));
-      for(const el of focused) if(!next.has(el)) el.classList.remove('ma-phone-scroll-focus');
-      for(const el of next) if(!focused.has(el)) el.classList.add('ma-phone-scroll-focus');
-      focused.clear();for(const el of next) focused.add(el);
-    }
-    function schedule(){if(!frame && enabled()) frame=requestAnimationFrame(updateFocus);}
-    function onScroll(){
-      if(!enabled()) return;
-      lastScroll=performance.now();
-      if(pressed) clearPress();
-      schedule();clearTimeout(scrollTimer);
-      scrollTimer=setTimeout(clearFocus,420);
-    }
-    function onDown(e){
-      if(!enabled() || e.pointerType!=='touch' || !e.isPrimary || !(e.target instanceof Element)) return;
-      clearPress();
-      if(e.target.closest(excluded)) return;
-      const el=e.target.closest(touchSelector);
-      if(!el || el.matches('.is-unavailable')) return;
-      pressed=el;finger={id:e.pointerId,x:e.clientX,y:e.clientY};
-      pressed.classList.add('ma-phone-tap-focus');
-    }
-    function onMove(e){if(finger && finger.id===e.pointerId && Math.hypot(e.clientX-finger.x,e.clientY-finger.y)>12)clearPress();}
-    function onUp(e){if(!finger || finger.id!==e.pointerId)return;finger=null;tapTimer=setTimeout(clearPress,550);}
-    function onCancel(e){if(finger && finger.id===e.pointerId)clearPress();}
-    function stop(){
-      if(frame)cancelAnimationFrame(frame);frame=0;
-      clearTimeout(scrollTimer);clearPress();clearFocus();
-      observer?.disconnect();mutations?.disconnect();observer=mutations=null;visible.clear();observed.clear();
-      root.classList.remove('ma-phone-motion');
-    }
-    function sync(){
-      stop();if(!enabled())return;
-      root.classList.add('ma-phone-motion');
-      if('IntersectionObserver' in window){
-        observer=new IntersectionObserver(entries=>{
-          for(const e of entries){if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);}
-          schedule();
-        },{rootMargin:'-18% 0px -18% 0px',threshold:0});
-        observeTargets();
-        // Only new content (such as dynamically rendered skill cards), not animation attributes.
-        mutations=new MutationObserver(observeTargets);mutations.observe(main,{childList:true,subtree:true});
-      }
-    }
-    window.addEventListener('scroll',onScroll,{passive:true,capture:true});
-    window.addEventListener('pointerdown',onDown,{passive:true,capture:true});
-    window.addEventListener('pointermove',onMove,{passive:true,capture:true});
-    window.addEventListener('pointerup',onUp,{passive:true,capture:true});
-    window.addEventListener('pointercancel',onCancel,{passive:true,capture:true});
-    window.addEventListener('blur',()=>{clearPress();clearFocus();});
-    window.addEventListener('pagehide',stop);
-    window.addEventListener('pageshow',sync);
-    document.addEventListener('visibilitychange',sync);
-    maPhoneTouchMotion.addEventListener('change',sync);
-    sync();
+  const phone = window.matchMedia(
+    '(max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse), ' +
+    '(max-width: 960px) and (max-height: 600px) and (orientation: landscape) and (hover: none) and (pointer: coarse)'
+  );
+  const root = document.documentElement;
+  const viewport = document.querySelector('meta[name="viewport"]');
+  const original = viewport ? viewport.getAttribute('content') : null;
+  const locked = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
+  const options = {capture: true, passive: false};
+  let active = false;
+  const preventGesture = event => {
+    if (active && event.cancelable) event.preventDefault();
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+  const preventMultiMove = event => {
+    if (event.touches.length > 1) preventGesture(event);
+  };
+  const stopMultiMove = event => {
+    if (event.touches.length < 2) document.removeEventListener('touchmove', preventMultiMove, true);
+  };
+  const onTouchStart = event => {
+    if (event.touches.length < 2) return;
+    preventGesture(event);
+    document.addEventListener('touchmove', preventMultiMove, options);
+  };
+  function sync() {
+    const next = phone.matches;
+    if (next === active) return;
+    active = next;
+    root.classList.toggle('ma-phone-no-zoom', active);
+    if (viewport) {
+      if (active) viewport.setAttribute('content', locked);
+      else if (original === null) viewport.removeAttribute('content');
+      else viewport.setAttribute('content', original);
+    }
+    if (active) {
+      // Safari can ignore viewport scale limits; cancel only multi-touch gestures.
+      document.addEventListener('gesturestart', preventGesture, options);
+      document.addEventListener('gesturechange', preventGesture, options);
+      document.addEventListener('touchstart', onTouchStart, options);
+      document.addEventListener('touchend', stopMultiMove, {capture: true, passive: true});
+      document.addEventListener('touchcancel', stopMultiMove, {capture: true, passive: true});
+    } else {
+      document.removeEventListener('gesturestart', preventGesture, true);
+      document.removeEventListener('gesturechange', preventGesture, true);
+      document.removeEventListener('touchstart', onTouchStart, true);
+      document.removeEventListener('touchmove', preventMultiMove, true);
+      document.removeEventListener('touchend', stopMultiMove, true);
+      document.removeEventListener('touchcancel', stopMultiMove, true);
+    }
+  }
+  if (phone.addEventListener) phone.addEventListener('change', sync);
+  else phone.addListener(sync);
+  sync();
+})();
+
+
+/* MODULE 67 — PHONE TEXT-ONLY TOUCH RESPONSE
+   Touch the existing glyphs or text hit areas; never animate cards on scroll. */
+(() => {
+  'use strict';
+  const phone = matchMedia('(max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference), (max-width: 960px) and (max-height: 600px) and (orientation: landscape) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference)');
+  const glyphGroups = '#about .about-prox-title,#contact .ct62-title';
+  const glyphs = '.about-prox-letter,.about-prox-dot,.ct62-letter';
+  const grouped = '#about .about-copy-lift,#experience .journey-copy-lift,#portfolio .portfolio-copy-lift,#contact .ct62-copy,#portfolio :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title,#intro :is(.intro-title,.intro-welcome),#floatingPanel .panel-btn';
+  const excluded = 'input,textarea,select,[contenteditable],:disabled,[aria-disabled="true"],iframe';
+  let finger=null, timer=0, frame=0, point=null;
+  const active=new Set();
+  const vars=['--ap-x','--ap-y','--ap-scale','--ct62-dx','--ct62-dy','--ct62-scale','--ma-text-x','--ma-text-y'];
+  const clearElement=el=>{
+    el.classList.remove('ma-text-touch');
+    for(const key of vars)el.style.removeProperty(key);
+  };
+  function reset(){
+    clearTimeout(timer);timer=0;
+    if(frame)cancelAnimationFrame(frame);frame=0;
+    finger=null;point=null;
+    for(const el of active)clearElement(el);
+    active.clear();
+  }
+  function hit(target){
+    if(!(target instanceof Element)||target.closest(excluded))return null;
+    return target.closest('.story-heading-letter')||target.closest(glyphGroups)||target.closest(grouped);
+  }
+  function render(){
+    frame=0;
+    if(!phone.matches||!finger||!point||document.hidden){reset();return;}
+    const {target,boxes}=finger;
+    const {x,y}=point, next=new Set();
+    if(boxes){
+      // Same distance, easing, lift, spread and scale as desktop title proximity.
+      const radius=135;
+      for(const b of boxes){
+        const dx=x-b.x,dy=y-b.y,d=Math.hypot(dx,dy);
+        if(d>=radius)continue;
+        const t=1-d/radius,s=t*t*(3-2*t),el=b.el;
+        const contact=el.classList.contains('ct62-letter');
+        el.style.setProperty(contact?'--ct62-dx':'--ap-x',`${(-dx/radius*5*s).toFixed(2)}px`);
+        el.style.setProperty(contact?'--ct62-dy':'--ap-y',`${(-15*s).toFixed(2)}px`);
+        el.style.setProperty(contact?'--ct62-scale':'--ap-scale',(1+.10*s).toFixed(3));
+        next.add(el);
+      }
+    }else{
+      let el=target;
+      if(target.matches('.story-heading-letter')){
+        const under=hit(document.elementFromPoint(x,y));
+        if(under?.matches('.story-heading-letter'))el=under;
+      }
+      el.classList.add('ma-text-touch');next.add(el);
+      if(el.matches('#intro :is(.intro-title,.intro-welcome)')){
+        const r=finger.rect;
+        const dx=Math.max(-1,Math.min(1,(x-r.left)/Math.max(1,r.width)*2-1));
+        const dy=Math.max(-1,Math.min(1,(y-r.top)/Math.max(1,r.height)*2-1));
+        el.style.setProperty('--ma-text-x',`${dx*8}px`);
+        el.style.setProperty('--ma-text-y',`${dy*6}px`);
+      }
+    }
+    for(const el of active)if(!next.has(el))clearElement(el);
+    active.clear();for(const el of next)active.add(el);
+  }
+  function down(e){
+    if(!phone.matches||e.pointerType!=='touch'||!e.isPrimary||document.hidden)return;
+    reset();
+    const target=hit(e.target);if(!target)return;
+    const rect=target.getBoundingClientRect();
+    const boxes=target.matches(glyphGroups)?Array.from(target.querySelectorAll(glyphs),el=>{
+      const r=el.getBoundingClientRect();return {el,x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};
+    }).filter(b=>b.w&&b.h):null;
+    finger={id:e.pointerId,target,boxes,rect,x:e.clientX,y:e.clientY,start:performance.now()};
+    point={x:e.clientX,y:e.clientY};render();
+  }
+  function move(e){
+    if(!finger||e.pointerId!==finger.id)return;
+    // Native vertical scrolling cancels decorative feedback, never the scroll.
+    if(Math.abs(e.clientY-finger.y)>12 && Math.abs(e.clientY-finger.y)>Math.abs(e.clientX-finger.x)){reset();return;}
+    const r=finger.rect;
+    if(e.clientX<r.left-12||e.clientX>r.right+12||e.clientY<r.top-12||e.clientY>r.bottom+12){reset();return;}
+    point={x:e.clientX,y:e.clientY};if(!frame)frame=requestAnimationFrame(render);
+  }
+  function up(e){
+    if(!finger||e.pointerId!==finger.id)return;
+    // A brief tap remains visible for one short beat, then returns smoothly.
+    const delay=Math.max(0,180-(performance.now()-finger.start));
+    if(frame)cancelAnimationFrame(frame);frame=0;finger=null;point=null;
+    timer=setTimeout(reset,delay);
+  }
+  window.addEventListener('pointerdown',down,{capture:true,passive:true});
+  window.addEventListener('pointermove',move,{capture:true,passive:true});
+  window.addEventListener('pointerup',up,{capture:true,passive:true});
+  window.addEventListener('pointercancel',e=>{if(finger?.id===e.pointerId)reset();},{capture:true,passive:true});
+  window.addEventListener('scroll',reset,{capture:true,passive:true});
+  window.addEventListener('blur',reset);
+  window.addEventListener('pagehide',reset);
+  window.addEventListener('resize',reset,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+  if(phone.addEventListener)phone.addEventListener('change',reset);else phone.addListener(reset);
 })();

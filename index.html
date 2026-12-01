@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ew3Fhlf8GyclprhsO6guEHPp9IOYtRLznqWJA902k4I=' 'sha256-nigyrJTQYEOC2BqyJVDNpNjRsTV6oCBPYOJ2dfMUEeA=' 'sha256-Y4fu3pMEtCiKFkLLvnfhe8Y/0vBMNj0w+HBbQfpS2pM=' 'sha256-P79LYhg1JvXXETuB250dJPFoQ2hSm29PhFD3VbyZMyw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://api.iconify.design https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co; media-src 'self' blob:; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ew3Fhlf8GyclprhsO6guEHPp9IOYtRLznqWJA902k4I=' 'sha256-nigyrJTQYEOC2BqyJVDNpNjRsTV6oCBPYOJ2dfMUEeA=' 'sha256-Y4fu3pMEtCiKFkLLvnfhe8Y/0vBMNj0w+HBbQfpS2pM=' 'sha256-EzqDLi+jPWr64gsW84CSIViVQovNn2xNOywZBinuTyg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://api.iconify.design https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co; media-src 'self' blob:; frame-src 'none'">
 
   <meta
     name="viewport"
@@ -3775,6 +3775,12 @@
           payload.set('message', message);
           payload.set('_subject', String(data.get('_subject') || 'New Portfolio Message - Muhammad Althariq'));
           payload.set('_honey', '');
+          // Identify the actual form page without query strings or fragments.
+          // Keep local development separate from the deployed website.
+          if (location.protocol === 'https:' || location.protocol === 'http:') {
+            const pagePath = location.pathname.replace(/\/index\.html$/, '/');
+            payload.set('_url', location.origin + pagePath);
+          }
 
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 20000);
@@ -3797,16 +3803,25 @@
             const serviceMessage = typeof result?.message === 'string'
               ? result.message.trim()
               : '';
+            const serviceSuccess = result?.success === true ||
+              (typeof result?.success === 'string' && result.success.trim().toLowerCase() === 'true');
+            // Match actual activation requests, not every occurrence of "activation".
+            const activationPending = /needs?\s+activation|not\s+(?:yet\s+)?(?:activated|actived)|(?:must|need(?:s)?\s+to|please)\s+activat(?:e|ion)|activat(?:e|ion)\s+(?:is\s+)?required|activate\s+(?:your|the|this)\s+form|(?:email|link).{0,100}activate\s+form|form.{0,100}will\s+be\s+activ(?:ated|ed)|confirm\s+(?:your|the|this)\s+form/i.test(serviceMessage);
 
-            if (response.ok && (result?.success === true || result?.success === 'true')) {
+            // An activation notice is not a delivery confirmation. FormSubmit
+            // retains pending submissions until the owner confirms the form.
+            if (response.ok && activationPending) {
+              setFormStatus('Your message is pending email delivery while the contact form is being verified. Thank you for reaching out. Please do not resend the same message.', '');
+              return;
+            }
+
+            if (response.ok && serviceSuccess) {
               setFormStatus('Thank you! Your message has been submitted.', 'success');
               form.reset();
               return;
             }
 
-            if (/activat|actived|confirm your form/i.test(serviceMessage)) {
-              setFormStatus('This contact form needs activation. The website owner must confirm the activation email from FormSubmit (check Inbox and Spam). Please use the Email button meanwhile.', 'error');
-            } else if (/captcha|verification|verify.*human/i.test(serviceMessage)) {
+            if (/captcha|verification|verify.*human/i.test(serviceMessage)) {
               nativeRetry = true;
               setFormStatus('FormSubmit requires verification. Select Continue with FormSubmit to complete the verification and send your message.', 'error');
             } else {

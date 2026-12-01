@@ -39218,136 +39218,109 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   }
 }
 
-/* MODULE 167 — PHONE EDUCATION: small height allowance for the full GPA card. */
+/* MODULE 167 — PHONE EDUCATION: fit the content and keep the full GPA card visible. */
 @media (max-width: 600px) and (orientation: portrait) {
   html body #main-content #experience.journey-section .journey-panel-education {
-    --education-phone-extra: clamp(16px, calc(220px - 45vw), 72px);
-    height: calc(var(--journey-card-height) + var(--education-phone-extra)) !important;
-    max-height: calc(var(--journey-card-height) + var(--education-phone-extra)) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  html body #main-content #experience.journey-section .journey-panel-education > .journey-scroll {
+    position: relative;
+    inset: auto;
+    margin-right: 5px;
+    padding-bottom: 10px !important;
   }
 }
 
-/* MODULE 168 — PHONE TOUCH & SCROLL RESPONSE
-   Only touch-only portrait phones. Original layout, fonts, palettes,
-   desktop hover rules and all reduced-motion rules remain intact. */
-@media (max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html.ma-phone-motion #ma-star-cursor-effects { display:block !important; }
+/* MODULE 169 — PHONE EDUCATION / EXPERIENCE SPACING */
+@media (max-width: 600px) and (orientation: portrait) {
+  html body #main-content #experience.journey-section .journey-columns {
+    row-gap: 4px !important;
+  }
+}
 
-  /* Use the same grouped text lift as the existing desktop interactions. */
-  html.ma-phone-motion body #main-content #about .about-copy-lift > .about-copy-lift-inner {
+/* MODULE 170 — PHONE AND DESKTOP SEND MESSAGE VECTOR ARROW */
+@media (max-width: 600px) and (orientation: portrait), (hover: hover) and (pointer: fine) {
+  html body #main-content #contact.contact-section #contactSubmit .contact-submit-arrow {
+    font-size: 0 !important;
+  }
+  html body #main-content #contact.contact-section #contactSubmit .contact-submit-arrow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+
+/* MODULE 171 - PHONE ABOUT PORTRAIT CORNER CLIPPING
+   Clip each photograph directly; leave the 3D rotor and luminous rim untouched. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html body #main-content #about.about-section .about-photo-shell.gc151-ready .gc151-face img {
+    border-radius: max(0px, calc(var(--gc151-radius) - 1px)) !important;
+    -webkit-clip-path: inset(0 round max(0px, calc(var(--gc151-radius) - 1px))) !important;
+    clip-path: inset(0 round max(0px, calc(var(--gc151-radius) - 1px))) !important;
+  }
+}
+
+
+/* MODULE 172 — PHONE PAGE ZOOM LOCK
+   Native one-finger scrolling and swiping remain available. */
+:where(html.ma-phone-no-zoom, html.ma-phone-no-zoom *) {
+  touch-action: manipulation;
+  touch-action: pan-x pan-y;
+}
+html.ma-phone-no-zoom body #main-content #about.about-section
+.about-photo-shell.gc151-ready {
+  touch-action: pan-y;
+}
+
+
+/* MODULE 173 — PHONE TEXT-ONLY TOUCH RESPONSE
+   Existing desktop text motion, only while touching text on phones. */
+@media (max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference),
+       (max-width: 960px) and (max-height: 600px) and (orientation: landscape) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html body #main-content #about :is(.about-prox-letter,.about-prox-dot) {
+    transform:translate(var(--ap-x,0px),var(--ap-y,0px)) scale(var(--ap-scale,1)) !important;
+    transition:transform .34s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html body #main-content #experience .story-heading-letter {
+    transition:scale .55s var(--story-ease),color .35s ease;
+  }
+  html body #main-content #experience .story-heading-letter.ma-text-touch {
+    scale:1.10; color:var(--story-secondary) !important;
+  }
+  html body #main-content #about .about-copy-lift > .about-copy-lift-inner {
     transform:translate3d(0,0,0) scale(1) !important;
     transition:transform .38s cubic-bezier(.22,1,.36,1),color .24s ease !important;
   }
-  html.ma-phone-motion body #main-content #about .about-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .about-copy-lift-inner,
-  html.ma-phone-motion body #main-content #experience.journey-section .journey-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .journey-copy-lift-inner,
-  html.ma-phone-motion body #main-content #portfolio .portfolio-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .portfolio-copy-lift-inner,
-  html.ma-phone-motion body #main-content #contact .ct62-copy:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .ct62-copy-inner,
-  html.ma-phone-motion body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
-    transform:translate3d(0,-4px,0) scale(1.018) !important;
+  html body #main-content #about .about-copy-lift.ma-text-touch > .about-copy-lift-inner,
+  html body #main-content #experience.journey-section .journey-copy-lift.ma-text-touch > .journey-copy-lift-inner,
+  html body #main-content #portfolio .portfolio-copy-lift.ma-text-touch > .portfolio-copy-lift-inner,
+  html body #main-content #contact .ct62-copy.ma-text-touch > .ct62-copy-inner {
+    transform:translate3d(0,-6px,0) scale(1.025) !important;
   }
-  /* Keep text readable in either theme, matching the desktop contrast lift. */
-  html.ma-phone-motion:not(.theme-day) body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy):is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner),
-  html.ma-phone-motion:not(.theme-day) body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
+  html:not(.theme-day) body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy).ma-text-touch > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner) {
     color:#fff !important; -webkit-text-fill-color:#fff !important;
   }
-  html.ma-phone-motion.theme-day body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy):is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner),
-  html.ma-phone-motion.theme-day body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
+  html.theme-day body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy).ma-text-touch > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner) {
     color:#080808 !important; -webkit-text-fill-color:#080808 !important;
   }
-
-  /* A small wave of letters when a heading crosses the viewport or is tapped.
-     The outer heading retains its existing entrance, position and text wrapping. */
-  html.ma-phone-motion body #main-content #about :is(.about-prox-letter,.about-prox-dot) {
-    transform:translate3d(0,0,0) scale(1) !important;
-    transition:transform .34s cubic-bezier(.22,1,.36,1) !important;
+  html body #main-content #portfolio.portfolio-section :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title.ma-text-touch {
+    filter:brightness(1.08) !important;
   }
-  html.ma-phone-motion body #main-content :is(#about .about-prox-letter,#about .about-prox-dot,#contact .ct62-letter,#experience .story-heading-letter) {
-    --ma-phone-letter-y:-4px;
+  html body #main-content #intro :is(.intro-title,.intro-welcome) {
+    transition:translate .34s cubic-bezier(.22,1,.36,1);
+    translate:var(--ma-text-x,0px) var(--ma-text-y,0px);
   }
-  html.ma-phone-motion body #main-content :is(.about-prox-letter,.ct62-letter,.story-heading-letter):nth-child(3n+2) { --ma-phone-letter-y:-7px; }
-  html.ma-phone-motion body #main-content :is(.about-prox-letter,.ct62-letter,.story-heading-letter):nth-child(3n+3) { --ma-phone-letter-y:-5px; }
-  html.ma-phone-motion body #main-content #about .about-prox-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) :is(.about-prox-letter,.about-prox-dot),
-  html.ma-phone-motion body #main-content #contact .ct62-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .ct62-letter {
-    transform:translate3d(0,var(--ma-phone-letter-y),0) scale(1.055) !important;
-  }
-  html.ma-phone-motion body #main-content #experience .story-heading-letter {
-    transition:translate .34s cubic-bezier(.22,1,.36,1),scale .34s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #experience .journey-column-heading:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .story-heading-letter {
-    translate:0 var(--ma-phone-letter-y); scale:1.055;
-  }
-  html.ma-phone-motion body #main-content #portfolio.portfolio-section :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title {
-    transition:translate .38s cubic-bezier(.22,1,.36,1),scale .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #portfolio.portfolio-section :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) {
-    translate:0 -4px; scale:1.018;
-  }
-
-  /* Portrait card: mild touch/scroll tilt; original flip rotor remains independent. */
-  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc153-interactive {
-    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc153-interactive:is(.ma-phone-scroll-focus,.ma-phone-tap-focus):not(.gc151-turning) {
-    transform:perspective(1400px) rotateX(2deg) rotateY(-2deg) scale(1.012) !important;
-  }
-  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc151-turning {
-    transform:none !important; transition:none !important;
-  }
-
-  /* Run the original desktop hover rim on the card currently being read.
-     Keep offscreen and gallery-transition pauses. Existing continuous rims are unchanged. */
-  html.ma-phone-motion:not(.is-page-hidden):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #experience:not(.scroll-motion-distant) .journey-panel-education .journey-highlight:is(.ma-phone-scroll-focus,.ma-phone-tap-focus)::after,
-  html.ma-phone-motion:not(.is-page-hidden):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio:not(.scroll-motion-distant) :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card):is(.ma-phone-scroll-focus,.ma-phone-tap-focus):not(.pf162-gallery-moving)::after {
-    animation:wetRimFlow 3.8s linear infinite !important;
-    animation-play-state:running !important;
-  }
-  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio #portfolioTech .ts130-card:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) {
-    --skill-glow-opacity:1;
-  }
-  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio #portfolioTech .ts130-card::before {
-    transition:opacity .24s ease-out !important;
-  }
-  html.ma-phone-motion body #main-content #contact .contact-social .contact-social-icon {
-    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #contact .contact-social:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .contact-social-icon {
-    transform:scale(1.09) rotate(-3deg) !important;
-  }
-  html.ma-phone-motion body #main-content #contact .contact-social:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .ct62-copy-inner {
-    transform:translate3d(0,-3px,0) scale(1.018) !important;
-  }
-  html.ma-phone-motion body #main-content #experience .journey-highlight-value {
-    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #experience .journey-highlight:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .journey-highlight-value {
-    transform:translate3d(0,-2px,0) scale(1.035) !important;
-  }
-
-  /* Native controls still receive their original clicks; touch feedback is decorative. */
-  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-btn.ma-phone-tap-focus .nav-motion-letter {
+  html:root body :is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-btn.ma-text-touch .nav-motion-letter {
     animation:molly154LetterWave 2.35s cubic-bezier(.42,0,.35,1) infinite !important;
     animation-delay:calc(var(--letter-index,0) * 85ms) !important;
   }
-  html.ma-phone-motion body #main-content #about #aboutResume.ma-phone-tap-focus .cv-arrow,
-  html.ma-phone-motion body #main-content #contact .contact-submit.ma-phone-tap-focus:not(:disabled) .contact-submit-arrow {
-    transform:translate(2px,-2px) rotate(4deg) !important;
-  }
-  html.ma-phone-motion body #main-content #contact .contact-submit.ma-phone-tap-focus:not(:disabled) #contactSubmitText {
-    translate:0 -2px; scale:1.025;
-  }
-  html.ma-phone-motion body #main-content #portfolio .portfolio-tab .portfolio-tab-icon,
-  html.ma-phone-motion body #main-content #portfolio #portfolioTech .ts130-card img.ts126-logo {
-    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #portfolio .portfolio-tab.ma-phone-tap-focus .portfolio-tab-icon,
-  html.ma-phone-motion body #main-content #portfolio.portfolio-section #portfolioTech .ts130-card:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) img.ts126-logo {
-    transform:translateY(-2px) scale(1.10) !important;
-  }
-  html.ma-phone-motion body #main-content #experience.journey-cinematic-ready .journey-tags > span {
-    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
-  }
-  html.ma-phone-motion body #main-content #experience.journey-cinematic-ready .journey-tags > span.ma-phone-tap-focus {
-    transform:translateY(-3px) scale(1.025) !important;
-  }
-
 }
