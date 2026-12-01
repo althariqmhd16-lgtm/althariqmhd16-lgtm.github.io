@@ -39042,9 +39042,7 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   html body #main-content #contact.contact-section .ct132-running {
     will-change: opacity, translate;
   }
-  /* Pause metallic highlight repainting only while moving through Contact. */
-  html:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact:is(.ct132-scroll-busy,.ct132-entrance-busy) :is(.contact-form-card,.contact-availability)::after,
-  html:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact:is(.ct132-scroll-busy,.ct132-entrance-busy) .contact-social > .contact-rim154,
+  /* Pause the Contact heading reflection during movement; keep card rims running. */
   html body #main-content #contact.contact-section:is(.ct132-scroll-busy,.ct132-entrance-busy) .ct62-title {
     animation-play-state: paused !important;
   }
@@ -39105,8 +39103,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   /* Pause only continuously repainted glass rims and text reflections.
      Preserve entrance/exit animations, portraits, stars and cursor effects. */
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card)::after,
-  html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact :is(.contact-form-card,.contact-availability)::after,
-  html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #contact .contact-social > .contact-rim154,
   html:is(.ma-nav-travelling,.ma-scroll-busy) body #main-content #contact.contact-section .ct62-title {
     animation-play-state:paused !important;
   }
@@ -39116,7 +39112,6 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
    only during movement. Retain all scroll reveals and resting visual design. */
 @media (prefers-reduced-motion:no-preference) {
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-menu .panel-btn:is(.panel-btn-active,:hover,:focus-visible) .nav-motion-letter,
-  html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio .portfolio-tabs .portfolio-tab::after,
   html:is(.ma-nav-travelling,.ma-scroll-busy):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #experience .journey-panel-education .journey-highlight::after {
     animation-play-state:paused !important;
   }
@@ -39203,4 +39198,156 @@ html.is-page-hidden body #main-content #contact.contact-section .ct62-title {ani
   html:root body #floatingPanel:not(.is-visible) > .ma-live-rim > .ma-live-rim-rotor {
     animation-play-state:paused !important;
   }
+}
+
+/* MODULE 166 — PHONE PROFILE: compact transition, centered portrait and large marquee. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html body #main-content #intro.intro {
+    height: 100svh !important;
+  }
+  html body #main-content #identity.identity {
+    height: 74svh !important;
+    min-height: 0 !important;
+    margin-top: -26svh !important;
+  }
+  html body #main-content #identity.identity .marquee-track {
+    top: calc(100% - var(--portrait-height) * var(--portrait-scale) * .40) !important;
+  }
+  html body #main-content #identity.identity .marquee-text {
+    font-size: clamp(76px, 25vw, 150px) !important;
+  }
+}
+
+/* MODULE 167 — PHONE EDUCATION: small height allowance for the full GPA card. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html body #main-content #experience.journey-section .journey-panel-education {
+    --education-phone-extra: clamp(16px, calc(220px - 45vw), 72px);
+    height: calc(var(--journey-card-height) + var(--education-phone-extra)) !important;
+    max-height: calc(var(--journey-card-height) + var(--education-phone-extra)) !important;
+  }
+}
+
+/* MODULE 168 — PHONE TOUCH & SCROLL RESPONSE
+   Only touch-only portrait phones. Original layout, fonts, palettes,
+   desktop hover rules and all reduced-motion rules remain intact. */
+@media (max-width: 600px) and (orientation: portrait) and (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html.ma-phone-motion #ma-star-cursor-effects { display:block !important; }
+
+  /* Use the same grouped text lift as the existing desktop interactions. */
+  html.ma-phone-motion body #main-content #about .about-copy-lift > .about-copy-lift-inner {
+    transform:translate3d(0,0,0) scale(1) !important;
+    transition:transform .38s cubic-bezier(.22,1,.36,1),color .24s ease !important;
+  }
+  html.ma-phone-motion body #main-content #about .about-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .about-copy-lift-inner,
+  html.ma-phone-motion body #main-content #experience.journey-section .journey-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .journey-copy-lift-inner,
+  html.ma-phone-motion body #main-content #portfolio .portfolio-copy-lift:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .portfolio-copy-lift-inner,
+  html.ma-phone-motion body #main-content #contact .ct62-copy:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > .ct62-copy-inner,
+  html.ma-phone-motion body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
+    transform:translate3d(0,-4px,0) scale(1.018) !important;
+  }
+  /* Keep text readable in either theme, matching the desktop contrast lift. */
+  html.ma-phone-motion:not(.theme-day) body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy):is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner),
+  html.ma-phone-motion:not(.theme-day) body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
+    color:#fff !important; -webkit-text-fill-color:#fff !important;
+  }
+  html.ma-phone-motion.theme-day body #main-content :is(.about-copy-lift,.journey-copy-lift,.portfolio-copy-lift,.ct62-copy):is(.ma-phone-scroll-focus,.ma-phone-tap-focus) > :is(.about-copy-lift-inner,.journey-copy-lift-inner,.portfolio-copy-lift-inner,.ct62-copy-inner),
+  html.ma-phone-motion.theme-day body #main-content #contact .contact-form-field:focus-within label > .ct62-copy-inner {
+    color:#080808 !important; -webkit-text-fill-color:#080808 !important;
+  }
+
+  /* A small wave of letters when a heading crosses the viewport or is tapped.
+     The outer heading retains its existing entrance, position and text wrapping. */
+  html.ma-phone-motion body #main-content #about :is(.about-prox-letter,.about-prox-dot) {
+    transform:translate3d(0,0,0) scale(1) !important;
+    transition:transform .34s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content :is(#about .about-prox-letter,#about .about-prox-dot,#contact .ct62-letter,#experience .story-heading-letter) {
+    --ma-phone-letter-y:-4px;
+  }
+  html.ma-phone-motion body #main-content :is(.about-prox-letter,.ct62-letter,.story-heading-letter):nth-child(3n+2) { --ma-phone-letter-y:-7px; }
+  html.ma-phone-motion body #main-content :is(.about-prox-letter,.ct62-letter,.story-heading-letter):nth-child(3n+3) { --ma-phone-letter-y:-5px; }
+  html.ma-phone-motion body #main-content #about .about-prox-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) :is(.about-prox-letter,.about-prox-dot),
+  html.ma-phone-motion body #main-content #contact .ct62-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .ct62-letter {
+    transform:translate3d(0,var(--ma-phone-letter-y),0) scale(1.055) !important;
+  }
+  html.ma-phone-motion body #main-content #experience .story-heading-letter {
+    transition:translate .34s cubic-bezier(.22,1,.36,1),scale .34s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #experience .journey-column-heading:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .story-heading-letter {
+    translate:0 var(--ma-phone-letter-y); scale:1.055;
+  }
+  html.ma-phone-motion body #main-content #portfolio.portfolio-section :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title {
+    transition:translate .38s cubic-bezier(.22,1,.36,1),scale .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #portfolio.portfolio-section :is(#portfolioMainTitle,.portfolio-project-name).smooth-metallic-title:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) {
+    translate:0 -4px; scale:1.018;
+  }
+
+  /* Portrait card: mild touch/scroll tilt; original flip rotor remains independent. */
+  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc153-interactive {
+    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc153-interactive:is(.ma-phone-scroll-focus,.ma-phone-tap-focus):not(.gc151-turning) {
+    transform:perspective(1400px) rotateX(2deg) rotateY(-2deg) scale(1.012) !important;
+  }
+  html.ma-phone-motion body #main-content #about.about-section .about-photo-shell.gc151-ready.gc151-turning {
+    transform:none !important; transition:none !important;
+  }
+
+  /* Run the original desktop hover rim on the card currently being read.
+     Keep offscreen and gallery-transition pauses. Existing continuous rims are unchanged. */
+  html.ma-phone-motion:not(.is-page-hidden):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #experience:not(.scroll-motion-distant) .journey-panel-education .journey-highlight:is(.ma-phone-scroll-focus,.ma-phone-tap-focus)::after,
+  html.ma-phone-motion:not(.is-page-hidden):root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio:not(.scroll-motion-distant) :is(.portfolio-featured-project,.portfolio-training-card,.portfolio-tech-card):is(.ma-phone-scroll-focus,.ma-phone-tap-focus):not(.pf162-gallery-moving)::after {
+    animation:wetRimFlow 3.8s linear infinite !important;
+    animation-play-state:running !important;
+  }
+  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio #portfolioTech .ts130-card:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) {
+    --skill-glow-opacity:1;
+  }
+  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #portfolio #portfolioTech .ts130-card::before {
+    transition:opacity .24s ease-out !important;
+  }
+  html.ma-phone-motion body #main-content #contact .contact-social .contact-social-icon {
+    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #contact .contact-social:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .contact-social-icon {
+    transform:scale(1.09) rotate(-3deg) !important;
+  }
+  html.ma-phone-motion body #main-content #contact .contact-social:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .ct62-copy-inner {
+    transform:translate3d(0,-3px,0) scale(1.018) !important;
+  }
+  html.ma-phone-motion body #main-content #experience .journey-highlight-value {
+    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #experience .journey-highlight:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) .journey-highlight-value {
+    transform:translate3d(0,-2px,0) scale(1.035) !important;
+  }
+
+  /* Native controls still receive their original clicks; touch feedback is decorative. */
+  html.ma-phone-motion:root body:is(#wg-a,*):is(#wg-b,*):is(#wg-c,*):is(#wg-d,*):is(#wg-e,*):is(#wg-f,*) #floatingPanel .panel-btn.ma-phone-tap-focus .nav-motion-letter {
+    animation:molly154LetterWave 2.35s cubic-bezier(.42,0,.35,1) infinite !important;
+    animation-delay:calc(var(--letter-index,0) * 85ms) !important;
+  }
+  html.ma-phone-motion body #main-content #about #aboutResume.ma-phone-tap-focus .cv-arrow,
+  html.ma-phone-motion body #main-content #contact .contact-submit.ma-phone-tap-focus:not(:disabled) .contact-submit-arrow {
+    transform:translate(2px,-2px) rotate(4deg) !important;
+  }
+  html.ma-phone-motion body #main-content #contact .contact-submit.ma-phone-tap-focus:not(:disabled) #contactSubmitText {
+    translate:0 -2px; scale:1.025;
+  }
+  html.ma-phone-motion body #main-content #portfolio .portfolio-tab .portfolio-tab-icon,
+  html.ma-phone-motion body #main-content #portfolio #portfolioTech .ts130-card img.ts126-logo {
+    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #portfolio .portfolio-tab.ma-phone-tap-focus .portfolio-tab-icon,
+  html.ma-phone-motion body #main-content #portfolio.portfolio-section #portfolioTech .ts130-card:is(.ma-phone-scroll-focus,.ma-phone-tap-focus) img.ts126-logo {
+    transform:translateY(-2px) scale(1.10) !important;
+  }
+  html.ma-phone-motion body #main-content #experience.journey-cinematic-ready .journey-tags > span {
+    transition:transform .38s cubic-bezier(.22,1,.36,1) !important;
+  }
+  html.ma-phone-motion body #main-content #experience.journey-cinematic-ready .journey-tags > span.ma-phone-tap-focus {
+    transform:translateY(-3px) scale(1.025) !important;
+  }
+
 }

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ew3Fhlf8GyclprhsO6guEHPp9IOYtRLznqWJA902k4I=' 'sha256-nigyrJTQYEOC2BqyJVDNpNjRsTV6oCBPYOJ2dfMUEeA=' 'sha256-Y4fu3pMEtCiKFkLLvnfhe8Y/0vBMNj0w+HBbQfpS2pM=' 'sha256-v4YBwnqxo3xm7j//48KI+gQV72Zu8SR69TWj3q9UrBg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://api.iconify.design https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co; media-src 'self' blob:; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ew3Fhlf8GyclprhsO6guEHPp9IOYtRLznqWJA902k4I=' 'sha256-nigyrJTQYEOC2BqyJVDNpNjRsTV6oCBPYOJ2dfMUEeA=' 'sha256-Y4fu3pMEtCiKFkLLvnfhe8Y/0vBMNj0w+HBbQfpS2pM=' 'sha256-P79LYhg1JvXXETuB250dJPFoQ2hSm29PhFD3VbyZMyw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://api.iconify.design https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'none'; form-action 'self' https://formsubmit.co; media-src 'self' blob:; frame-src 'none'">
 
   <meta
     name="viewport"
@@ -18,7 +18,7 @@
     content="Muhammad Althariq - Telecommunication Engineering Graduate. Portfolio, projects, technical skills, and contact."
   >
 
-  <title>Muhammad Althariq | Portofolio</title>
+  <title>Muhammad Althariq | Portfolio</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -3113,7 +3113,7 @@
             <form
               class="contact-form"
               id="contactMessageForm"
-              action="https://formsubmit.co/ajax/mhdalthariq1607@gmail.com"
+              action="https://formsubmit.co/mhdalthariq1607@gmail.com"
               method="POST"
             >
 
@@ -3130,6 +3130,7 @@
                 type="text"
                 name="_honey"
                 class="contact-honeypot"
+                hidden
                 tabindex="-1"
                 autocomplete="off"
                 aria-hidden="true"
@@ -3705,150 +3706,124 @@
         }
 
 
-        form.addEventListener(
-          'submit',
-          async function (event) {
-
-            event.preventDefault();
-
-            if (
-              !form.reportValidity()
-            ) {
-              return;
-            }
-
-            if (
-              submitButton.disabled
-            ) {
-              return;
-            }
-
-
-            /* PREPARE DATA */
-
-            const formData =
-              new FormData(form);
-
-            const payload = {
-              name: String(
-                formData.get('name') || ''
-              ).trim(),
-
-              email: String(
-                formData.get('email') || ''
-              ).trim(),
-
-              message: String(
-                formData.get('message') || ''
-              ).trim(),
-
-              _subject:
-                'New Portfolio Message - Muhammad Althariq',
-
-              _honey: String(
-                formData.get('_honey') || ''
-              )
-            };
-
-
-            /* START SENDING */
-
-            submitButton.disabled = true;
-
-            if (submitText) {
-              submitText.textContent =
-                'Sending Message...';
-            }
-
-            setFormStatus(
-              'Sending your message...',
-              ''
-            );
-
-
-            try {
-
-              const response = await fetch(
-                form.action,
-                {
-                  method: 'POST',
-
-                  headers: {
-                    'Content-Type':
-                      'application/json',
-
-                    'Accept':
-                      'application/json'
-                  },
-
-                  body:
-                    JSON.stringify(payload)
-                }
-              );
-
-
-              const result =
-                await response.json();
-
-
-              const successful =
-                response.ok &&
-                (
-                  result.success === true ||
-                  result.success === 'true'
-                );
-
-
-              if (!successful) {
-
-                throw new Error(
-                  typeof result.message === 'string'
-                    ? result.message
-                    : 'Submission was not accepted.'
-                );
-              }
-
-
-              /* SUCCESS */
-
-              setFormStatus(
-                'Thank you! Your message has been submitted.',
-                'success'
-              );
-
-              form.reset();
-
-            }
-
-            catch (error) {
-
-              /* ERROR */
-
-              setFormStatus(
-                'Unable to submit your message. Please try again or use the Email button.',
-                'error'
-              );
-
-              console.error(
-                'Contact form error:',
-                error
-              );
-
-            }
-
-            finally {
-
-              submitButton.disabled = false;
-
-              if (submitText) {
-                submitText.textContent =
-                  'Send Message';
-              }
-
-            }
-
-          }
+        // Use the normal POST endpoint for a user-selected fallback.
+        // AJAX remains the default, so a successful send stays on this page.
+        const ajaxUrl = form.action.replace(
+          'https://formsubmit.co/',
+          'https://formsubmit.co/ajax/'
         );
+        let nativeRetry = false;
+        const resetSubmitText = () => {
+          if (submitText) {
+            submitText.textContent = nativeRetry
+              ? 'Continue with FormSubmit'
+              : 'Send Message';
+          }
+        };
+
+        form.addEventListener('input', () => {
+          if (!nativeRetry) return;
+          nativeRetry = false;
+          resetSubmitText();
+          setFormStatus('', '');
+        });
+
+        form.addEventListener('submit', async function (event) {
+          if (submitButton.disabled) {
+            event.preventDefault();
+            return;
+          }
+          if (!form.reportValidity()) {
+            event.preventDefault();
+            return;
+          }
+
+          const data = new FormData(form);
+          const name = String(data.get('name') || '').trim();
+          const email = String(data.get('email') || '').trim();
+          const message = String(data.get('message') || '').trim();
+          if (name.length < 2 || message.length < 10) {
+            event.preventDefault();
+            setFormStatus('Please enter your name (at least 2 characters) and a message (at least 10 characters).', 'error');
+            return;
+          }
+          if (String(data.get('_honey') || '')) {
+            event.preventDefault();
+            setFormStatus('Unable to submit this form. Please reload the page and try again.', 'error');
+            return;
+          }
+
+          if (nativeRetry) {
+            // Explicit second click only. Never automatically resend a message.
+            nativeRetry = false;
+            resetSubmitText();
+            setFormStatus('Continuing to FormSubmit. Follow any verification steps to complete your submission.', '');
+            // Let the browser submit directly to FormSubmit, including CAPTCHA if required.
+            return;
+          }
+
+          event.preventDefault();
+          submitButton.disabled = true;
+          if (submitText) submitText.textContent = 'Sending Message...';
+          setFormStatus('Sending your message...', '');
+
+          // URL-encoded form data is compatible with FormSubmit and avoids
+          // the additional CORS preflight required by application/json.
+          const payload = new URLSearchParams();
+          payload.set('name', name);
+          payload.set('email', email);
+          payload.set('message', message);
+          payload.set('_subject', String(data.get('_subject') || 'New Portfolio Message - Muhammad Althariq'));
+          payload.set('_honey', '');
+
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 20000);
+          try {
+            const response = await fetch(ajaxUrl, {
+              method: 'POST',
+              headers: { 'Accept': 'application/json' },
+              body: payload,
+              signal: controller.signal,
+              credentials: 'omit',
+              referrerPolicy: 'strict-origin-when-cross-origin'
+            });
+
+            let result;
+            try {
+              result = await response.json();
+            } catch (_) {
+              throw new Error('FormSubmit did not return a valid JSON response.');
+            }
+            const serviceMessage = typeof result?.message === 'string'
+              ? result.message.trim()
+              : '';
+
+            if (response.ok && (result?.success === true || result?.success === 'true')) {
+              setFormStatus('Thank you! Your message has been submitted.', 'success');
+              form.reset();
+              return;
+            }
+
+            if (/activat|actived|confirm your form/i.test(serviceMessage)) {
+              setFormStatus('This contact form needs activation. The website owner must confirm the activation email from FormSubmit (check Inbox and Spam). Please use the Email button meanwhile.', 'error');
+            } else if (/captcha|verification|verify.*human/i.test(serviceMessage)) {
+              nativeRetry = true;
+              setFormStatus('FormSubmit requires verification. Select Continue with FormSubmit to complete the verification and send your message.', 'error');
+            } else {
+              setFormStatus('FormSubmit could not accept your message' + (serviceMessage ? ': ' + serviceMessage.slice(0, 240) : ' (HTTP ' + response.status + ').') + ' Please try again or use the Email button.', 'error');
+            }
+          } catch (error) {
+            // A lost response does not prove that the server failed to receive
+            // the message. Offer a manual retry instead of sending twice.
+            nativeRetry = true;
+            setFormStatus('The submission could not be confirmed. If you wish to retry, select Continue with FormSubmit to send through its secure form. A retry may send a duplicate if the first request was received.', 'error');
+            console.error('Contact form error:', error);
+          } finally {
+            clearTimeout(timeout);
+            submitButton.disabled = false;
+            resetSubmitText();
+          }
+        });
 
 
         /* CONTACT NAVIGATION ACTIVE STATE: handled by script.js, Module 02. */
