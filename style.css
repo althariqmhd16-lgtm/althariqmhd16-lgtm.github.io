@@ -30609,21 +30609,21 @@ html body #main-content
 #portfolioTraining
 .tr112-card .tr110-title {
 
-  font-size: clamp(17px, 1.55vw, 22px) !important;
+  font-size: clamp(17px, 1.5vw, 21px) !important;
 
-  line-height: 1.4 !important;
+  line-height: 1.3 !important;
 
   font-weight: 600 !important;
 
-  margin: 12px 0 2px !important;
+  margin: 8px 0 6px !important;
 
   padding: 0 !important;
 
-  min-height: 2.8em !important;
+  min-height: 2.6em !important;
 
   max-height: none !important;
 
-  max-width: 100% !important;
+  max-width: calc(100% - 40px) !important;
 
   letter-spacing: -.025em;
 
@@ -39340,4 +39340,44 @@ html.ma-phone-no-zoom body #main-content #about.about-section
     overflow-x: clip !important;
     overscroll-behavior-x: none;
   }
+}
+
+@supports (width: 1cqw) {
+
+/* Training coverflow: keep a stable image box and clear both stage edges. */
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) {
+  container-type: inline-size;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position] {
+  left: 50% !important;
+  max-width: 70% !important;
+  border-radius: clamp(12px, 3cqw, 18px) !important;
+  -webkit-clip-path: inset(0 round clamp(12px, 3cqw, 18px)) !important;
+  clip-path: inset(0 round clamp(12px, 3cqw, 18px)) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="-2"] {
+  transform: translate3d(calc(-50% - 32cqw), -50%, 0) scale(0.44) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="-1"] {
+  transform: translate3d(calc(-50% - 24cqw), -50%, 0) scale(0.66) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="0"] {
+  transform: translate3d(calc(-50% + 0cqw), -50%, 0) scale(1) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="1"] {
+  transform: translate3d(calc(-50% + 24cqw), -50%, 0) scale(0.66) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="2"] {
+  transform: translate3d(calc(-50% + 32cqw), -50%, 0) scale(0.44) !important;
+}
+html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position="hidden"] {
+  transform: translate3d(calc(-50% + 0cqw), -50%, 0) scale(0.36) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body #main-content #portfolio.portfolio-section #portfolioTraining .tr112-card .tr112-stage:not(.tr112-single) .tr112-slide[data-position] {
+    transition: transform 540ms cubic-bezier(.32,0,.18,1),
+                opacity 440ms ease-in-out, filter 440ms ease-in-out,
+                z-index 0s linear 190ms !important;
+  }
+}
 }

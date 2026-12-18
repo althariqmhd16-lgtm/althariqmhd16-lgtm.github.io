@@ -394,10 +394,10 @@ const althariqScrollGate = (section, callback) => {
     // One owner of active navbar state; read all geometry before changing styles.
     const navigationSections = ['identity','about','portfolio','contact'].map(id => document.getElementById(id));
     let previousActive = null;
-    const updateActiveNavigation = () => {
+    const updateActiveNavigation = rects => {
       if (!sectionLinks.length) return;
       const vh = window.innerHeight || 800;
-      const rects = navigationSections.map(section => section?.getBoundingClientRect());
+
       const [profileRect, aboutRect, portfolioRect, contactRect] = rects;
       const reached = rect => rect && rect.top <= vh * .45 && rect.bottom > vh * .3;
       const active = reached(contactRect) ? '#contact'
@@ -433,6 +433,10 @@ const althariqScrollGate = (section, callback) => {
       );
 
 
+      // Read the section geometry once, before any scroll-driven style writes.
+      const rects = navigationSections.map(section => section?.getBoundingClientRect());
+      const introHeight = intro && introMotion && motionAllowed ? intro.offsetHeight : 0;
+
       /* NAVIGATION */
 
       if (nav) {
@@ -460,7 +464,7 @@ const althariqScrollGate = (section, callback) => {
       ) {
 
         const previousTarget = introTarget;
-        introTarget = clamp(scrollY / Math.max(1, intro.offsetHeight * .78));
+        introTarget = clamp(scrollY / Math.max(1, introHeight * .78));
         if (introProgress === null) introProgress = introTarget;
         if (!introFrame && (previousTarget !== introTarget || introProgress !== introTarget || introTarget < 1)) {
           paintIntro(performance.now());
@@ -475,8 +479,7 @@ const althariqScrollGate = (section, callback) => {
         motionAllowed
       ) {
 
-        const rect =
-          identity.getBoundingClientRect();
+        const rect = rects[0];
 
         const fadeStart =
           viewportHeight * .78;
@@ -513,7 +516,7 @@ const althariqScrollGate = (section, callback) => {
 
 
 
-      updateActiveNavigation();
+      updateActiveNavigation(rects);
     };
 
 
@@ -3504,7 +3507,7 @@ const applyMeteorScrollParallax = dt => {
    12.12.02 — CONTINUOUS STAR RENDERING
    ========================================================== */
 
-const drawStars = (time, isDay) => {
+const drawStars = (time, isDay, elapsed = STAR_INTERVAL) => {
 
   starCtx.clearRect(0, 0, width, height);
 
@@ -3523,7 +3526,7 @@ const drawStars = (time, isDay) => {
 
     (targetScrollPosition - smoothScrollPosition) *
 
-    scrollParallaxSmoothing;
+    (1 - Math.pow(1 - scrollParallaxSmoothing, elapsed / STAR_INTERVAL));
 
 
   if (
@@ -4549,10 +4552,14 @@ const updateMeteorSchedule = time => {
 
       if (
         reducedMotion.matches ||
-        now - lastStarFrame >= STAR_INTERVAL - 1
+        // Keep the idle cadence; follow scrolling at up to 60 frames/s.
+        now - lastStarFrame >= (Math.abs(scrollPosition - smoothScrollPosition) > .1
+          ? STAR_INTERVAL / 2 : STAR_INTERVAL) - 1
       ) {
 
-        drawStars(animationTime, currentTheme);
+        const elapsed = Number.isFinite(lastStarFrame)
+          ? Math.min(50, now - lastStarFrame) : STAR_INTERVAL;
+        drawStars(animationTime, currentTheme, elapsed);
 
         lastStarFrame = now;
 
@@ -9433,6 +9440,13 @@ const updateMeteorSchedule = time => {
        24.10 — STABLE VIEWPORT GEOMETRY
        ====================================================== */
 
+    // Items in one timeline share the same scroll viewport for this pass.
+    const scrollBounds = new Map();
+    const readScrollBounds = scroller => {
+      if (!scrollBounds.has(scroller)) scrollBounds.set(scroller, scroller.getBoundingClientRect());
+      return scrollBounds.get(scroller);
+    };
+
     const getVisibleBounds = (element, scroller) => {
 
       const rect =
@@ -9446,7 +9460,7 @@ const updateMeteorSchedule = time => {
       if (scroller) {
 
         const scrollRect =
-          scroller.getBoundingClientRect();
+          readScrollBounds(scroller);
 
         topLimit = Math.max(
 
@@ -10156,6 +10170,7 @@ const updateMeteorSchedule = time => {
        ====================================================== */
 
     const updateTargets = () => {
+      scrollBounds.clear();
       if (section.classList.contains('journey-cinematic-ready')) {
         // Module 25 owns the reveal; retain active-dot selection only.
         if (reducedMotion.matches) {
@@ -11638,6 +11653,7 @@ const getDevice = () => {
        25.09 — RESPONSIVE COLUMN PROGRESS
        ====================================================== */
 
+    const columnProgress = new Map();
     const getTargetProgress = (
       item,
       sectionProgress
@@ -11645,7 +11661,8 @@ const getDevice = () => {
 
       if (mobileQuery.matches) {
 
-        return getProgress(item.column);
+        if (!columnProgress.has(item.column)) columnProgress.set(item.column, getProgress(item.column));
+        return columnProgress.get(item.column);
 
       }
 
@@ -11961,6 +11978,7 @@ const getDevice = () => {
        ====================================================== */
 
     const updateTargets = () => {
+      columnProgress.clear();
 
       const device =
         getDevice();
@@ -13032,10 +13050,9 @@ const getDevice = () => {
 
         ) return;
 
-        letters.forEach(letter => {
-
-          const rect =
-            letter.getBoundingClientRect();
+        const boxes = letters.map(letter => letter.getBoundingClientRect());
+        letters.forEach((letter, i) => {
+          const rect = boxes[i];
 
           const centerX =
             rect.left + rect.width / 2;
@@ -14049,8 +14066,8 @@ const getDevice = () => {
             return;
           }
 
-          const rect =
-            card.getBoundingClientRect();
+          const rect = card.getBoundingClientRect();
+          const boxes = titleLetters.map(letter => letter.getBoundingClientRect());
 
           const x = clamp(
             (event.clientX - rect.left) / Math.max(rect.width, 1),
@@ -14090,10 +14107,8 @@ const getDevice = () => {
             `${rotateY.toFixed(2)}deg`
           );
 
-          titleLetters.forEach(letter => {
-
-            const letterRect =
-              letter.getBoundingClientRect();
+          titleLetters.forEach((letter, i) => {
+            const letterRect = boxes[i];
 
             const centerX =
               letterRect.left + letterRect.width / 2;
@@ -17821,41 +17836,11 @@ const althariqPortfolioClickMotion = (() => {
       id: 'itbox-ccna',
 
       title:
-        'ITBOX Fundamental Jaringan Komputer CCNA Complete Series',
+        'Computer Networking Fundamentals: Complete CCNA Series',
 
       provider: 'ITBox',
 
-      period: 'OCT 2026 — NOV 2026',
-
       certificates: [6, 7, 8, 9].map(certificatePath)
-
-    },
-
-    {
-
-      id: 'python-essentials-1',
-
-      title: 'Python Essentials 1',
-
-      provider: 'Cisco Networking Academy',
-
-      period: 'AUG 2026 — AUG 2026',
-
-      certificates: [10].map(certificatePath)
-
-    },
-
-    {
-
-      id: 'python-essentials-2',
-
-      title: 'Python Essentials 2',
-
-      provider: 'Cisco Networking Academy',
-
-      period: 'AUG 2026 — AUG 2026',
-
-      certificates: [11].map(certificatePath)
 
     },
 
@@ -17867,10 +17852,74 @@ const althariqPortfolioClickMotion = (() => {
 
       provider: 'Cisco Networking Academy',
 
-      period: 'AUG 2026 — AUG 2026',
-
       certificates: [1, 2, 3, 4, 5].map(certificatePath)
 
+    },
+
+    {
+      "id": "cybersecurity-fundamentals",
+      "title": "Cybersecurity Fundamentals",
+      "provider": "Cisco Networking Academy",
+      "certificateNames": [
+        "Introduction to Cybersecurity",
+        "Endpoint Security"
+      ],
+      "certificates": [
+        "assets/certificates/certi12_page-001.jpg",
+        "assets/certificates/certi13_page-001.jpg"
+      ]
+    },
+
+    {
+      "id": "linux-operating-systems",
+      "title": "Linux & Operating Systems Fundamentals",
+      "provider": "Cisco Networking Academy",
+      "certificateNames": [
+        "Operating Systems Basics",
+        "Linux Essentials",
+        "Linux Unhatched"
+      ],
+      "certificates": [
+        "assets/certificates/certi14_page-001.jpg",
+        "assets/certificates/certi15_page-001.jpg",
+        "assets/certificates/certi16_page-001.jpg"
+      ]
+    },
+
+    {
+      "id": "python-essentials",
+      "title": "Python Essentials Series",
+      "provider": "Cisco Networking Academy",
+      "certificateNames": [
+        "Python Essentials 1",
+        "Python Essentials 2"
+      ],
+      "certificates": [
+        "assets/certificates/certi10_page-0001.jpg",
+        "assets/certificates/certi11_page-0001.jpg"
+      ]
+    },
+
+    {
+      id: 'english-for-it',
+      title: 'English for IT Series',
+      provider: 'Cisco Networking Academy',
+      certificateNames: [
+        "English for IT 2",
+        "English for IT 1",
+        "English for IT: People and Quantities",
+        "English for IT: Needs and Responsibilities",
+        "English for IT: Advice and Time",
+        "English for IT: Describing and Comparing"
+      ],
+      certificates: [
+        "assets/certificates/certi17_page-001.jpg",
+        "assets/certificates/certi18_page-001.jpg",
+        "assets/certificates/certi19_page-001.jpg",
+        "assets/certificates/certi20_page-001.jpg",
+        "assets/certificates/certi21_page-001.jpg",
+        "assets/certificates/certi22_page-001.jpg"
+      ]
     }
 
   ];
@@ -18221,15 +18270,9 @@ const althariqPortfolioClickMotion = (() => {
       const total = training.certificates.length;
 
 
-      viewerTitle.textContent = training.title;
+      viewerTitle.textContent = training.certificateNames?.[index] ?? training.title;
 
-      viewerProvider.textContent =
-
-        training.provider +
-
-        ' · ' +
-
-        training.period;
+      viewerProvider.textContent = training.provider;
 
 
       viewerImage.classList.remove(
@@ -18498,9 +18541,7 @@ const althariqPortfolioClickMotion = (() => {
 
     const createTrainingCard = (
 
-      training,
-
-      cardIndex
+      training
 
     ) => {
 
@@ -18541,39 +18582,6 @@ const althariqPortfolioClickMotion = (() => {
         'portfolio-training-provider tr110-provider',
 
         training.provider
-
-      );
-
-
-      /* ====================================================
-         TRAINING NUMBER
-         ==================================================== */
-
-      const number = createElement(
-
-        'span',
-
-        'portfolio-training-number tr110-number',
-
-        formatNumber(cardIndex + 1)
-
-      );
-
-
-      number.setAttribute('aria-hidden', 'true');
-
-
-      /* ====================================================
-         TRAINING PERIOD
-         ==================================================== */
-
-      const period = createElement(
-
-        'span',
-
-        'tr110-period',
-
-        training.period
 
       );
 
@@ -18682,6 +18690,20 @@ const althariqPortfolioClickMotion = (() => {
 
           image.addEventListener('error', () => {
 
+            if (training.certificateNames) {
+              image.hidden = true;
+              if (slides.every(slide => slide.hidden)) {
+                const list = document.createElement('ul');
+                for (const name of training.certificateNames) {
+                  const item = document.createElement('li');
+                  item.textContent = name;
+                  list.appendChild(item);
+                }
+                gallery.replaceChildren(list);
+                controls.remove();
+              }
+              return;
+            }
             console.warn(
 
               'Certificate image not found:',
@@ -19043,10 +19065,6 @@ const althariqPortfolioClickMotion = (() => {
 
         provider,
 
-        number,
-
-        period,
-
         title,
 
         gallery,
@@ -19065,7 +19083,7 @@ const althariqPortfolioClickMotion = (() => {
 
 
     /* ======================================================
-       44.20 — RENDER ALL FOUR TRAINING CARDS
+       44.20 — RENDER TRAINING CARDS
        ====================================================== */
 
     const fragment = document.createDocumentFragment();
@@ -23691,7 +23709,7 @@ const althariqPortfolioClickMotion = (() => {
     };
     window.addEventListener('scroll', () => {
       if (!contactIsVisible || reducedMotion.matches) return;
-      section.classList.add('ct132-scroll-busy');
+      if (!scrollIdle) section.classList.add('ct132-scroll-busy');
       clearTimeout(scrollIdle);
       scrollIdle = setTimeout(resumeDecorations, 150);
     }, {passive: true});
@@ -24267,9 +24285,7 @@ const althariqPortfolioClickMotion = (() => {
        52.06 — POINTER POSITION CALCULATION
        ====================================================== */
 
-    const getHeadingTarget = element => {
-
-      const rect = element.getBoundingClientRect();
+    const getHeadingTarget = rect => {
 
 
       /* DEFAULT GLOSSY REFLECTION POSITION */
@@ -24420,23 +24436,11 @@ const althariqPortfolioClickMotion = (() => {
          UPDATE GLOSSY TEXT REFLECTIONS
          ==================================================== */
 
-      headingStates.forEach(state => {
-
-
-        const target = getHeadingTarget(
-
-          state.element
-
-        );
-
-
+      const boxes = headingStates.map(state => state.element.getBoundingClientRect());
+      headingStates.forEach((state, i) => {
+        const rect = boxes[i];
+        const target = getHeadingTarget(rect);
         if (state.x === null || state.y === null) {
-
-          const rect =
-
-            state.element.getBoundingClientRect();
-
-
           state.x = rect.width * .5;
 
           state.y = rect.height * .35;
@@ -28246,6 +28250,17 @@ const althariqPortfolioClickMotion = (() => {
     document.body.appendChild(canvas);
     let width=0,height=0,dpr=1,frame=0,previous=null,point=null,lastEmit=0;
     const trail=[],particles=[],ripples=[];
+    // Erase only the preceding frame's painted bounds, including antialiasing.
+    let left=Infinity, topEdge=Infinity, right=-Infinity, bottom=-Infinity;
+    function includePoint(x,y,pad){
+      left=Math.min(left,x-pad); topEdge=Math.min(topEdge,y-pad);
+      right=Math.max(right,x+pad); bottom=Math.max(bottom,y+pad);
+    }
+    function eraseCursor(){
+      if(right>left) ctx.clearRect(Math.floor(left),Math.floor(topEdge),
+        Math.ceil(right)-Math.floor(left),Math.ceil(bottom)-Math.floor(topEdge));
+      left=topEdge=Infinity; right=bottom=-Infinity;
+    }
     const excluded = 'textarea,input:not([type]),input:is([type="text"],[type="email"],[type="search"],[type="url"],[type="tel"],[type="password"],[type="number"]),[contenteditable="true"],[contenteditable="plaintext-only"],:disabled,[aria-disabled="true"],.is-unavailable,iframe';
     const allowed = () => fine.matches && !reduced.matches && !document.hidden && !!ctx;
     const color = (day,alpha) => day ? `rgba(65,65,65,${alpha})` : `rgba(255,255,255,${alpha})`;
@@ -28255,7 +28270,7 @@ const althariqPortfolioClickMotion = (() => {
       if(frame) cancelAnimationFrame(frame);
       frame=0; previous=null; point=null; lastEmit=0;
       trail.length=particles.length=ripples.length=0;
-      if(ctx && needsClear) ctx.clearRect(0,0,width,height);
+      if(ctx && needsClear) eraseCursor();
     };
     const resize = () => {
       clear();
@@ -28276,8 +28291,9 @@ const althariqPortfolioClickMotion = (() => {
       frame=0;
       if(!allowed()){clear();return;}
       const day=root.classList.contains('theme-day');
-      ctx.clearRect(0,0,width,height);
+      eraseCursor();
       while(trail.length && now-trail[0].t>410) trail.shift();
+      for(const p of trail) includePoint(p.x,p.y,12);
       ctx.lineCap='round';ctx.lineJoin='round';
       // Short tapered silver ribbon, layered rather than applying expensive full-screen blur.
       for(let i=1;i<trail.length;i++){
@@ -28296,6 +28312,7 @@ const althariqPortfolioClickMotion = (() => {
         const p=particles[i],age=now-p.t,life=1-age/p.duration;
         if(life<=0){particles.splice(i,1);continue;}
         const x=p.x+p.vx*age*.001,y=p.y+p.vy*age*.001;
+        includePoint(x,y,14);
         const a=life*life*p.alpha;
         if(p.spark){
           ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx*.035*life,y-p.vy*.035*life);
@@ -28307,6 +28324,7 @@ const althariqPortfolioClickMotion = (() => {
       for(let i=ripples.length-1;i>=0;i--){
         const r=ripples[i],p=(now-r.t)/440;
         if(p>=1){ripples.splice(i,1);continue;}
+        includePoint(r.x,r.y,58);
         const ease=1-(1-p)**3;
         for(let j=0;j<2;j++){
           const progress=Math.max(0,ease-j*.19);if(!progress)continue;
@@ -28321,7 +28339,7 @@ const althariqPortfolioClickMotion = (() => {
     function onMove(e){
       if(e.pointerType==='touch'){root.classList.remove('ma-star-pointer');clear();return;}
       if(!fine.matches) return;
-      root.classList.add('ma-star-pointer');
+      if (!root.classList.contains('ma-star-pointer')) root.classList.add('ma-star-pointer');
       if(!allowed()) return;
       const target=targetOf(e);
       if(target?.closest(excluded)){clear();return;}
