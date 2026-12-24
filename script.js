@@ -17858,15 +17858,23 @@ const althariqPortfolioClickMotion = (() => {
 
     {
       "id": "cybersecurity-fundamentals",
-      "title": "Cybersecurity Fundamentals",
+      "title": "Cybersecurity & Ethical Hacking",
       "provider": "Cisco Networking Academy",
       "certificateNames": [
-        "Introduction to Cybersecurity",
-        "Endpoint Security"
+        "Junior Cybersecurity Analyst Career Path",
+        "Ethical Hacker",
+        "Cyber Threat Management",
+        "Network Defense",
+        "Endpoint Security",
+        "Introduction to Cybersecurity"
       ],
       "certificates": [
-        "assets/certificates/certi12_page-001.jpg",
-        "assets/certificates/certi13_page-001.jpg"
+        "assets/certificates/certi23_page-001.jpg",
+        "assets/certificates/certi24_page-001.jpg",
+        "assets/certificates/certi25_page-001.jpg",
+        "assets/certificates/certi26_page-001.jpg",
+        "assets/certificates/certi13_page-001.jpg",
+        "assets/certificates/certi12_page-001.jpg"
       ]
     },
 
