@@ -17896,15 +17896,23 @@ const althariqPortfolioClickMotion = (() => {
 
     {
       "id": "python-essentials",
-      "title": "Python Essentials Series",
+      "title": "Programming & Web Development",
       "provider": "Cisco Networking Academy",
       "certificateNames": [
+        "Python Essentials 2",
         "Python Essentials 1",
-        "Python Essentials 2"
+        "C++ Essentials 1",
+        "JavaScript Essentials 2",
+        "JavaScript Essentials 1",
+        "HTML Essentials"
       ],
       "certificates": [
+        "assets/certificates/certi11_page-0001.jpg",
         "assets/certificates/certi10_page-0001.jpg",
-        "assets/certificates/certi11_page-0001.jpg"
+        "assets/certificates/certi27_page-001.jpg",
+        "assets/certificates/certi29_page-001.jpg",
+        "assets/certificates/certi30_page-001.jpg",
+        "assets/certificates/certi28_page-001.jpg"
       ]
     },
 
